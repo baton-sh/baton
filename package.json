@@ -1,0 +1,24 @@
+{
+  "name": "baton-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pass the baton across humans, issues, and coding agents.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "build": "tsc -b && node -e \"require('node:fs').chmodSync('packages/cli/dist/bin.js', 0o755)\"",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo tsconfig.tsbuildinfo",
+    "baton": "node packages/cli/dist/bin.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.12"
+  }
+}

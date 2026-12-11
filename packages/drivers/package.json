@@ -1,0 +1,25 @@
+{
+  "name": "@baton-sh/drivers",
+  "version": "0.1.0",
+  "description": "Multi-protocol coding agent drivers for Baton: T3 Code, ACP, A2A v1.0, generic CLI/SSH, and Claude/Codex/Gemini lifecycle hooks.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baton-sh/baton.git",
+    "directory": "packages/drivers"
+  },
+  "dependencies": {
+    "@baton-sh/core": "workspace:*",
+    "zod": "^3.24.2"
+  }
+}

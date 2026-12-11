@@ -1,0 +1,58 @@
+# =============================================================================
+# Baton — routines example (cron schedules)
+# -----------------------------------------------------------------------------
+# Copy to `config/routines.yaml` (git-ignored):
+#
+#   cp config/routines.example.yaml config/routines.yaml
+#
+# Each entry maps to `RoutineConfig` in
+# packages/core/src/types/config.ts. `cron` is a standard 5-field expression
+# (minute hour day-of-month month day-of-week), evaluated in local time.
+#
+# Supported actions:
+#   issue_digest            Summarize open issues / activity and notify
+#   stuck_runs_check        Find runs stuck in running/needs_input and alert
+#   channel_scan            Pull new inbound messages from watched channels
+#   create_issue_and_dispatch  Create an issue from a prompt and dispatch it
+# =============================================================================
+
+routines:
+  - id: morning-issue-digest
+    name: Morning Issue Digest
+    cron: "0 9 * * 1-5"        # 09:00, Monday–Friday
+    enabled: true
+    action: issue_digest
+    # Omit workspaceId to cover every enabled workspace.
+    notifyChannels:
+      - lark
+    prompt: >-
+      Compile a concise morning digest of open and recently updated issues:
+      prioritise blocked and urgent items, list runs waiting on input, and
+      propose the top three things to move forward today. Keep it under 400
+      words and link issue numbers.
+
+  - id: stuck-runs-watchdog
+    name: Stuck Runs Watchdog
+    cron: "*/15 * * * *"       # every 15 minutes
+    enabled: true
+    action: stuck_runs_check
+    notifyChannels:
+      - lark
+
+  # --- Example: scheduled creation + dispatch of a guarded task ---------------
+  # Uncomment and adjust to enable. Dispatch still passes through the policy
+  # broker, so high-risk actions wait for human confirmation.
+  #
+  # - id: weekly-dependency-refresh
+  #   name: Weekly Dependency Refresh
+  #   cron: "0 10 * * 1"       # 10:00 every Monday
+  #   enabled: false
+  #   action: create_issue_and_dispatch
+  #   workspaceId: backend-api
+  #   driver: t3
+  #   target: backend-api
+  #   prompt: >-
+  #     Review outdated dependencies, open a prioritised issue for any with
+  #     security advisories, and prepare an upgrade branch for review.
+  #   notifyChannels:
+  #     - lark

@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@baton-sh/core": ["./packages/core/src/index.ts"],
+      "@baton-sh/drivers": ["./packages/drivers/src/index.ts"],
+      "@baton-sh/mcp-server": ["./packages/mcp-server/src/index.ts"],
+      "@baton-sh/channel-lark": ["./packages/channel-lark/src/index.ts"],
+      "@baton-sh/web": ["./packages/web/src/index.ts"],
+      "@baton-sh/cli": ["./packages/cli/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/tests/**/*.ts"
+  ]
+}

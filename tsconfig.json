@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/drivers" },
+    { "path": "./packages/mcp-server" },
+    { "path": "./packages/channel-lark" },
+    { "path": "./packages/web" },
+    { "path": "./packages/cli" }
+  ]
+}

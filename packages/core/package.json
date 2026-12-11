@@ -1,0 +1,30 @@
+{
+  "name": "@baton-sh/core",
+  "version": "0.1.0",
+  "description": "Core issue engine, context compiler, dual-mode triage, policy broker, notification hub, and daemon orchestration for Baton.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baton-sh/baton.git",
+    "directory": "packages/core"
+  },
+  "dependencies": {
+    "croner": "^9.0.0",
+    "pg": "^8.14.1",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.11"
+  }
+}

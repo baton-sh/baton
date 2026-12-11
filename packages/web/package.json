@@ -1,0 +1,27 @@
+{
+  "name": "@baton-sh/web",
+  "version": "0.1.0",
+  "description": "Local Hono REST/SSE API and GitHub-Issues-style GUI dashboard for Baton.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baton-sh/baton.git",
+    "directory": "packages/web"
+  },
+  "dependencies": {
+    "@baton-sh/core": "workspace:*",
+    "@baton-sh/mcp-server": "workspace:*",
+    "@hono/node-server": "^1.14.1",
+    "hono": "^4.7.6"
+  }
+}

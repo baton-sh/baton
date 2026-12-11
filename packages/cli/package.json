@@ -1,0 +1,33 @@
+{
+  "name": "@baton-sh/cli",
+  "version": "0.1.0",
+  "description": "Baton CLI — Pass the baton across humans, issues, and coding agents.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "baton": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "templates"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baton-sh/baton.git",
+    "directory": "packages/cli"
+  },
+  "dependencies": {
+    "@baton-sh/channel-lark": "workspace:*",
+    "@baton-sh/core": "workspace:*",
+    "@baton-sh/drivers": "workspace:*",
+    "@baton-sh/mcp-server": "workspace:*",
+    "@baton-sh/web": "workspace:*",
+    "commander": "^13.1.0",
+    "yaml": "^2.7.0"
+  }
+}

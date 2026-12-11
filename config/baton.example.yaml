@@ -1,0 +1,298 @@
+# =============================================================================
+# Baton — main configuration example
+# -----------------------------------------------------------------------------
+# Copy this file to `config/baton.yaml` (already git-ignored) and edit it for
+# your own machine:
+#
+#   cp config/baton.example.yaml config/baton.yaml
+#
+# Workspaces and routines live in their own files and are merged by Baton:
+#
+#   cp config/workspaces.example.yaml config/workspaces.yaml
+#   cp config/routines.example.yaml   config/routines.yaml
+#   cp config/persona.example.md      config/persona.md
+#
+# Every key below mirrors `BatonConfig` in
+# packages/core/src/types/config.ts. Keys are camelCase on purpose.
+#
+# SECRETS: never put real tokens in this file. Each `*Env` field names an
+# environment variable that holds the secret. Baton reads the value from the
+# environment at runtime and redacts secrets from logs.
+# =============================================================================
+
+# Human-readable name for this Baton instance.
+appName: Baton
+
+# Directory that holds baton.yaml, workspaces.yaml, routines.yaml, persona.md.
+# Relative paths are resolved from the process working directory.
+configDir: ./config
+
+# Directory for local state (SQLite database, exports, runtime artifacts).
+dataDir: ./data
+
+# Log verbosity: debug | info | warn | error
+logLevel: info
+
+# -----------------------------------------------------------------------------
+# Storage — SQLite by default (Node >= 22.5 built-in node:sqlite + FTS5).
+# No external database is required to get started.
+# -----------------------------------------------------------------------------
+storage:
+  driver: sqlite            # sqlite | postgres
+  # Defaults to <dataDir>/baton.sqlite when omitted; set explicitly to override.
+  # sqlitePath: ./data/baton.sqlite
+  # Name of the environment variable containing the Postgres connection URL.
+  # Example: BATON_PG_URL=postgres://baton:***@127.0.0.1:5432/baton
+  postgresUrlEnv: BATON_PG_URL
+  postgresSchema: baton
+  postgresSslMode: prefer   # disable | prefer | require
+
+  # To use PostgreSQL instead, switch the driver and export the URL:
+  #
+  #   storage:
+  #     driver: postgres
+  #     postgresUrlEnv: BATON_PG_URL
+  #     postgresSchema: baton
+  #     postgresSslMode: require
+  #
+  #   export BATON_PG_URL="postgres://<username>:<password>@db.example.com:5432/baton?sslmode=require"
+
+# -----------------------------------------------------------------------------
+# Local web GUI + REST/SSE API. Bound to loopback by default so the GUI is not
+# reachable from the network. Change `host` only if you understand the risk and
+# always configure an auth token.
+# -----------------------------------------------------------------------------
+web:
+  enabled: true
+  host: 127.0.0.1
+  port: 8799
+  # Optional name of an env var holding a bearer token for the web API.
+  # authTokenEnv: BATON_WEB_TOKEN
+
+# -----------------------------------------------------------------------------
+# Built-in MCP server. Stdio is available via `baton mcp serve`; the Streamable
+# HTTP endpoint is mounted on the web server at `http://127.0.0.1:8799/mcp`.
+# -----------------------------------------------------------------------------
+mcp:
+  enabled: true
+  httpPath: /mcp
+  # authTokenEnv: BATON_MCP_TOKEN
+
+# -----------------------------------------------------------------------------
+# Policy broker — the human-safety core of the digital twin.
+#
+# mode:
+#   observe_only  -> never perform outbound actions, only record them
+#   draft_confirm -> (default) draft every outbound action, human approves send
+#   semi_auto     -> low-risk actions auto-run, high-risk still need approval
+#   auto_safe     -> only the listed safe actions run automatically
+#
+# High-risk writes always require an explicit confirmation regardless of mode
+# (the CLI surfaces this as the exit-10 / needs-confirmation gate).
+# -----------------------------------------------------------------------------
+policy:
+  mode: draft_confirm
+  # How to handle messages that arrived before Baton first saw a chat:
+  #   mark_latest        -> only track the latest message (safe default)
+  #   backfill_recent    -> scan recent history on cold start
+  coldStartStrategy: mark_latest
+  # Pending approvals expire after this many minutes.
+  approvalTtlMinutes: 60
+  # Hard rate limit on outbound actions per rolling hour.
+  maxOutboundPerHour: 30
+  # Optional suffix appended to outbound messages so replies are attributable.
+  signatureSuffix: "\n— Baton"
+  # Action types treated as high-risk (require explicit human confirmation).
+  # Match by the channel/driver action type name; extend for your own plugins.
+  highRiskActions:
+    - im.send
+    - calendar.create
+    - calendar.update
+    - calendar.delete
+    - docs.overwrite
+    - task.delete
+    - base.delete
+
+# -----------------------------------------------------------------------------
+# Triage — dual-mode "Option C" engine.
+# `provider: auto` tries a configured LLM provider and gracefully falls back to
+# deterministic rules or a local CLI when no API key / network is available.
+# -----------------------------------------------------------------------------
+triage:
+  provider: auto            # auto | openai | anthropic | gemini | local-cli | rules
+  # model: gpt-4o-mini      # used by the openai/anthropic/gemini providers
+  # baseUrl: https://api.example.com/v1   # optional OpenAI-compatible endpoint
+  apiKeyEnv: BATON_LLM_API_KEY   # env var name only; the key itself stays in env
+  timeoutMs: 20000
+  autoCreateIssue: true     # turn triaged messages into structured Issues
+  autoDispatch: false       # do not hand work to agents without policy approval
+  # Optional fallback CLI command for `local-cli` triage mode:
+  # localCliCommand:
+  #   - claude
+  #   - -p
+  #   - --output-format
+  #   - json
+  # Markdown persona/tone guide fed to the triage compiler and digital twin.
+  # Resolved relative to configDir, so `persona.md` means config/persona.md
+  # (an absolute path or a ~/... path is also accepted).
+  personaPath: persona.md
+
+# -----------------------------------------------------------------------------
+# Agent drivers. Baton dispatches through open protocols — it does not replace
+# your coding agents. Enable only the drivers you actually use.
+# -----------------------------------------------------------------------------
+drivers:
+  defaultDriver: t3         # t3 | acp | a2a | cli | hook
+  maxConcurrentRuns: 4
+  maxConcurrentPerWorkspace: 2
+
+  # Native T3 Code driver: read-only project discovery + thread/workflow dispatch.
+  t3:
+    enabled: true
+    binary: t3
+    homeDir: ~/.t3
+    autoDiscover: true
+    pollIntervalSeconds: 15
+
+  # Agent Client Protocol (JSON-RPC 2.0 over stdio, local or over SSH).
+  # Uncomment and configure your ACP-compatible binaries when ready.
+  acp:
+    enabled: true
+    agents: []
+    #  - id: local-acp-agent
+    #    name: Local ACP Agent
+    #    command: acp-agent               # replace with your ACP-compatible binary
+    #    args: ["--stdio"]
+    #    cwd: ~/projects/backend-api
+    #    env:
+    #      ACP_LOG_LEVEL: info
+    #    autoApprovePermissions: false   # permission prompts become needs_input
+    #  - id: remote-acp-agent
+    #    name: Remote ACP Agent (SSH)
+    #    command: acp-agent
+    #    args: ["--stdio"]
+    #    sshHost: devbox.example.com
+    #    autoApprovePermissions: false
+
+  # Agent2Agent v1.0 remote agents (Agent Card + SSE/JSON-RPC).
+  # Uncomment and point baseUrl at your real A2A endpoint when ready.
+  a2a:
+    enabled: true
+    agents: []
+    #  - id: a2a-reviewer
+    #    name: Review Agent
+    #    baseUrl: https://agent.example.com/a2a
+    #    authTokenEnv: A2A_REVIEWER_TOKEN   # bearer token read from env only
+    #    timeoutMs: 60000
+
+  # Generic CLI / SSH driver for any command-line coding agent.
+  # Uncomment and point at installed local or SSH agents when ready.
+  cli:
+    enabled: true
+    agents: []
+    #  - id: local-codex
+    #    name: Codex CLI
+    #    command: codex
+    #    args: ["exec", "--json"]
+    #    cwd: ~/projects/backend-api
+    #    timeoutMs: 600000
+    #  - id: remote-devbox
+    #    name: Remote Dev Box (SSH)
+    #    command: bash
+    #    args: ["-lc", "codex exec --json"]
+    #    sshHost: devbox.example.com
+    #    timeoutMs: 600000
+
+  # Agent lifecycle hooks (Claude Code / Codex / Gemini) for manual sessions.
+  hooks:
+    enabled: true
+    autoCreateIssueOnOrphanHook: false
+
+# -----------------------------------------------------------------------------
+# Notification hub — fan out run/approval events to the channels below.
+# -----------------------------------------------------------------------------
+notify:
+  enabled: true
+  remindNeedsInputAfterSeconds: 300    # re-alert on unanswered needs_input
+  remindStaleRunningAfterSeconds: 1800 # re-alert on stale running heartbeats
+  # Channel plugins to fan notifications out to.
+  channels:
+    - lark
+  desktop: false
+
+  # ntfy (https://ntfy.sh or a self-hosted server). Disabled by default: set a
+  # topic only you know (or your own server) before enabling, since topics are
+  # public on the shared broker.
+  ntfy:
+    enabled: false
+    url: https://ntfy.sh
+    topic: baton-alerts
+    # tokenEnv: NTFY_TOKEN
+
+  # Bark (iOS push; use the official server or your own). Device key comes
+  # from the BARK_DEVICE_KEY environment variable.
+  bark:
+    enabled: false
+    serverUrl: https://api.day.app
+    deviceKeyEnv: BARK_DEVICE_KEY
+
+  # Generic outbound webhooks. Events use NotificationKind values.
+  # Uncomment and replace with your real endpoint when ready.
+  webhooks: []
+  #  - id: ops-webhook
+  #    url: https://hooks.example.com/baton/notify
+  #    secretEnv: BATON_WEBHOOK_SECRET
+  #    events:
+  #      - approval_pending
+  #      - run_needs_input
+  #      - run_failed
+  #      - run_completed
+
+# -----------------------------------------------------------------------------
+# Channel plugins. The official Feishu/Lark channel runs through `lark-cli`.
+# `identity: user` acts as you; the hard guard below prevents a missing
+# user-send scope from silently downgrading messages to the bot identity.
+# -----------------------------------------------------------------------------
+channels:
+  lark:
+    enabled: false
+    binary: lark-cli
+    identity: user
+    allowBotFallbackOnMissingUserSendScope: false
+    noProxy: true
+    # Optional owner OpenID for owner-only routing. Never commit a real ID;
+    # set it in your local config/baton.yaml if you need it.
+    # ownerOpenId: ou_<your-open-id>
+    eventBusEnabled: true
+    pollIntervals:
+      imSeconds: 20
+      calendarSeconds: 120
+      taskSeconds: 60
+      baseSeconds: 120
+      docsSeconds: 90
+    watchedChats: []
+    #  - chatId: oc_example_chat
+    #    name: Platform Engineering
+    #    workspaceId: infra-ops
+    #    engageMode: mention_only      # mention_only | all | disabled
+    watchedDocs: []
+    #  - token: docx_example_token
+    #    fileType: docx                # docx | doc | sheet | bitable | wiki | file
+    #    title: Service Runbook
+    #    workspaceId: backend-api
+    watchedBases: []
+    #  - baseToken: bas_example_board
+    #    tableId: tbl_example_tasks
+    #    title: Sprint Board
+    #    workspaceId: frontend-web
+    watchedTasklists: []
+    calendarId: primary
+
+# -----------------------------------------------------------------------------
+# Workspaces and routines are loaded from the dedicated example files:
+#   config/workspaces.yaml  <- config/workspaces.example.yaml
+#   config/routines.yaml    <- config/routines.example.yaml
+# Keep these empty here to avoid defining them twice.
+# -----------------------------------------------------------------------------
+workspaces: []
+routines: []

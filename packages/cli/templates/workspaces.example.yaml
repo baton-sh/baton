@@ -1,0 +1,71 @@
+# =============================================================================
+# Baton — workspaces configuration example
+# -----------------------------------------------------------------------------
+# Copy to `config/workspaces.yaml` (git-ignored) or run `baton init`:
+#
+#   baton init
+#
+# When `drivers.t3.autoDiscover: true`, Baton automatically discovers your
+# local T3 Code projects and linked remote environments. Add entries below to
+# attach aliases, routing keywords, custom drivers (ACP / A2A / CLI), or
+# non-T3 repositories.
+#
+# Each entry maps to `WorkspaceConfig` in packages/core/src/types/config.ts.
+# A leading `~` in `path` is expanded automatically.
+# =============================================================================
+
+workspaces: []
+  # - id: backend-api
+  #   name: Backend API
+  #   path: ~/projects/backend-api
+  #   aliases:
+  #     - api
+  #     - backend
+  #   keywords:
+  #     - api
+  #     - endpoint
+  #     - database
+  #     - migration
+  #     - "500"
+  #   defaultDriver: t3            # t3 | acp | a2a | cli | hook
+  #   defaultTarget: backend-api   # T3 project ID/name, ACP/A2A/CLI agent ID
+  #   workflows:
+  #     - code-review
+  #     - test-and-fix
+  #   enabled: true
+  #
+  # - id: frontend-web
+  #   name: Frontend Web
+  #   path: ~/projects/frontend-web
+  #   aliases:
+  #     - web
+  #     - frontend
+  #     - ui
+  #   keywords:
+  #     - react
+  #     - css
+  #     - component
+  #     - accessibility
+  #   defaultDriver: acp
+  #   defaultTarget: local-acp-agent   # matches drivers.acp.agents[].id
+  #   workflows: []
+  #   enabled: true
+  #
+  # - id: infra-ops
+  #   name: Infrastructure & Ops
+  #   path: ~/projects/infra-ops
+  #   aliases:
+  #     - infra
+  #     - ops
+  #     - sre
+  #   keywords:
+  #     - terraform
+  #     - kubernetes
+  #     - deploy
+  #     - incident
+  #     - runbook
+  #   defaultDriver: cli
+  #   defaultTarget: local-codex       # matches drivers.cli.agents[].id
+  #   # environmentId: devbox-primary  # optional linked T3 remote environment
+  #   workflows: []
+  #   enabled: true
